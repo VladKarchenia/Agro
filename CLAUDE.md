@@ -33,6 +33,7 @@ PostgreSQL 17 в Docker (`compose.yaml`), VPS на hoster.by. CMS и админ�
 - Дизайн и токены: [docs/brand/brandbook.md](docs/brand/brandbook.md). В компонентах только смысловые токены (`brand`, `ink`, `surface`…), не прямые оттенки палитры.
 - Вёрстка mobile-first, проверять на десктопе и на ширине около 390 px.
 - Не придумывать данные о компании и товарах. Моковые данные помечать как условные.
+- Категории, товары, фото и обложки каталога: сначала прочитать [docs/agents/catalog-playbook.md](docs/agents/catalog-playbook.md) (команда `/add-category`).
 - Не коммитить `.env` и секреты.
 - Подробнее: [docs/agents/README.md](docs/agents/README.md).
 
