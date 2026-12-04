@@ -1,6 +1,16 @@
 import { categories } from './categories'
 import { avbbshvData } from './subcategories/avbbshv'
 import { avvgData } from './subcategories/avvg'
+import { boxesKmpnData } from './subcategories/boxes-kmpn'
+import { boxesMetalShchrnIp31Data } from './subcategories/boxes-metal-shchrn-ip31'
+import { boxesMetalShchrnIp54Data } from './subcategories/boxes-metal-shchrn-ip54'
+import { boxesMetalShchrvData } from './subcategories/boxes-metal-shchrv-ip31'
+import { boxesMetalShchurnIp31Data } from './subcategories/boxes-metal-shchurn-ip31'
+import { boxesMetalShchurnIp54Data } from './subcategories/boxes-metal-shchurn-ip54'
+import { boxesMetalShchurvData } from './subcategories/boxes-metal-shchurv-ip31'
+import { boxesShchrnPData } from './subcategories/boxes-shchrn-p'
+import { boxesShchrnPgData } from './subcategories/boxes-shchrn-pg'
+import { boxesShchrvPData } from './subcategories/boxes-shchrv-p'
 import { fixturesDkuData } from './subcategories/fixtures-dku'
 import { fixturesLlSpp1Data } from './subcategories/fixtures-ll-spp1'
 import { fixturesLpoData } from './subcategories/fixtures-lpo'
@@ -51,6 +61,16 @@ const data: SubcategoryData[] = [
   fixturesUniversalPanelsData,
   fixturesDkuData,
   fixturesUfoData,
+  boxesKmpnData,
+  boxesShchrvPData,
+  boxesShchrnPData,
+  boxesShchrnPgData,
+  boxesMetalShchrvData,
+  boxesMetalShchrnIp31Data,
+  boxesMetalShchrnIp54Data,
+  boxesMetalShchurvData,
+  boxesMetalShchurnIp31Data,
+  boxesMetalShchurnIp54Data,
 ]
 const subcategories: Subcategory[] = data.map((item) => item.subcategory)
 const products: Product[] = data.flatMap((item) => item.products)

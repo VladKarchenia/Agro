@@ -19,6 +19,11 @@ export interface ContentSection {
 export interface Subcategory {
   slug: string
   categorySlug: string
+  /**
+   * Раздел внутри категории («Корпуса распределительные», «Корпуса учёта»). Только для оформления страницы
+   * категории: адреса остаются двухуровневыми. Если задан у одной подкатегории, задаётся у всех в категории
+   */
+  group?: string
   title: string
   /** Короткое описание для карточки в списке подкатегорий */
   description: string

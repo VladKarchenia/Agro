@@ -49,6 +49,16 @@ const PAGES: [string, string][] = [
     'товар светильник',
     '/catalog/svetilniki-svetodiodnye/universalnye-paneli/svetilnik-svetodiodnyj-universalnyj-asl33-036-m-36vt-opal',
   ],
+  ['категория корпусов', '/catalog/korpusa-raspredelitelnye-plastikovye'],
+  [
+    'товар корпус',
+    '/catalog/korpusa-raspredelitelnye-plastikovye/korpusa-shchrn-pg-ip65/korpus-shchrn-pg-12-ip65',
+  ],
+  ['категория металлических корпусов', '/catalog/korpusa-metallicheskie'],
+  [
+    'товар металлический корпус',
+    '/catalog/korpusa-metallicheskie/korpusa-shchurv-ip31/korpus-shchurv-3-24-ip31',
+  ],
   ['политика', '/privacy'],
   ['согласие', '/consent'],
   ['контакты', '/contacts'],

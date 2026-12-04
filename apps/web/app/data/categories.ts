@@ -24,4 +24,22 @@ export const categories: Category[] = [
     itemsNoun: 'модели',
     cover: { src: '/images/categories/svetilniki-svetodiodnye.webp', width: 1200, height: 900 },
   },
+  {
+    slug: 'korpusa-raspredelitelnye-plastikovye',
+    title: 'Корпуса распределительные пластиковые',
+    description:
+      'Пластиковые распределительные корпуса и щитки для модульных устройств: навесные, встраиваемые, герметичные',
+    cover: {
+      src: '/images/categories/korpusa-raspredelitelnye-plastikovye.webp',
+      width: 1200,
+      height: 900,
+    },
+  },
+  {
+    slug: 'korpusa-metallicheskie',
+    title: 'Корпуса металлические',
+    description:
+      'Металлические корпуса для электрощитов: распределительные навесные и встраиваемые, корпуса учёта под счётчики',
+    cover: { src: '/images/categories/korpusa-metallicheskie.webp', width: 1200, height: 900 },
+  },
 ]

@@ -296,7 +296,7 @@ test.describe('Каталог: обложки категорий', () => {
   test('на странице каталога у каждой категории загружена обложка', async ({ page }) => {
     await open(page, '/catalog')
     const covers = page.getByRole('main').locator('a[href^="/catalog/"] img')
-    await expect(covers).toHaveCount(3)
+    await expect(covers).toHaveCount(5)
     for (const cover of await covers.all()) {
       await expect(cover).toHaveAttribute('alt', '')
       await expect
@@ -322,7 +322,7 @@ test.describe('Каталог: обложки категорий', () => {
 
   test('на главной у категорий тоже есть обложки', async ({ page }) => {
     await open(page, '/')
-    await expect(page.getByRole('main').locator('a[href^="/catalog/"] img')).toHaveCount(3)
+    await expect(page.getByRole('main').locator('a[href^="/catalog/"] img')).toHaveCount(5)
   })
 })
 
@@ -380,5 +380,65 @@ test.describe('Каталог: светильники светодиодные',
     await expect
       .poll(() => readCart(page))
       .toEqual([{ slug: 'svetilnik-svetodiodnyj-lpo-eco-u-600-m-18vt', quantity: 1 }])
+  })
+})
+
+test.describe('Каталог: корпуса распределительные пластиковые', () => {
+  const BOXES_PATH = '/catalog/korpusa-raspredelitelnye-plastikovye'
+
+  test('каталог → категория корпусов → подкатегория ЩРН-П → товар → корзина', async ({ page }) => {
+    await open(page, '/catalog')
+    await page.getByRole('link', { name: /Корпуса распределительные пластиковые/ }).click()
+    await expect(page).toHaveURL(new RegExp(`${BOXES_PATH}$`))
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Корпуса распределительные пластиковые' }),
+    ).toBeVisible()
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(4)
+
+    await page.getByRole('link', { name: /Корпуса ЩРН-П IP41/ }).click()
+    await expect(page.getByRole('heading', { level: 2, name: 'Типоразмеры' })).toBeVisible()
+    await expect(page.getByRole('article')).toHaveCount(14)
+
+    await productCard(page, 'Корпус ЩРН-П-12 с чёрной прозрачной дверью')
+      .getByRole('link')
+      .first()
+      .click()
+    await expect(page.getByText('Количество модулей', { exact: true })).toBeVisible()
+    await expect(page.getByText('Цена по запросу').first()).toBeVisible()
+    await page.getByRole('button', { name: /^В корзину/ }).click()
+    await expect
+      .poll(() => readCart(page))
+      .toEqual([{ slug: 'korpus-shchrn-p-12-s-dveryu', quantity: 1 }])
+  })
+})
+
+test.describe('Каталог: корпуса металлические', () => {
+  const METAL_PATH = '/catalog/korpusa-metallicheskie'
+
+  test('категория делится на разделы, подкатегории учёта → товар → корзина', async ({ page }) => {
+    await open(page, '/catalog')
+    await page.getByRole('link', { name: /Корпуса металлические/ }).click()
+    await expect(page).toHaveURL(new RegExp(`${METAL_PATH}$`))
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Корпуса металлические' }),
+    ).toBeVisible()
+    const main = page.getByRole('main')
+    await expect(main.getByRole('heading', { level: 2 })).toHaveText([
+      'Корпуса распределительные',
+      'Корпуса учёта',
+    ])
+    await expect(main.getByRole('heading', { level: 3 })).toHaveCount(6)
+
+    await page.getByRole('link', { name: /Корпуса ЩУРн IP54/ }).click()
+    await expect(page.getByRole('heading', { level: 2, name: 'Типоразмеры' })).toBeVisible()
+    await expect(page.getByRole('article')).toHaveCount(2)
+
+    await productCard(page, 'Корпус ЩУРн-1/12 IP54').getByRole('link').first().click()
+    await expect(page.getByText('Тип счётчика', { exact: true })).toBeVisible()
+    await expect(page.getByText('Цена по запросу').first()).toBeVisible()
+    await page.getByRole('button', { name: /^В корзину/ }).click()
+    await expect
+      .poll(() => readCart(page))
+      .toEqual([{ slug: 'korpus-shchurn-1-12-ip54', quantity: 1 }])
   })
 })

@@ -25,6 +25,16 @@ const COVERS = {
     'svetilniki-dlya-led-lamp-t8-g13-ip65/svetilnik-dlya-led-lamp-t8-g13-led-gs-2x1200-ip65.webp',
     'svetilnik-promyshlennyj-svetodiodnyj-ll-spp1/svetilnik-promyshlennyj-svetodiodnyj-ll-spp1-18vt-ip65.webp',
   ],
+  'korpusa-raspredelitelnye-plastikovye': [
+    'korpusa-shchrv-p-ip41/korpus-shchrv-p-8-ip41.webp',
+    'korpusa-kmpn-ip30/korpus-kmpn-1-4-s-kryshkoy.webp',
+    'korpusa-shchrn-pg-ip65/korpus-shchrn-pg-12-ip65.webp',
+  ],
+  'korpusa-metallicheskie': [
+    'korpusa-shchrv-ip31/korpus-shchrv-24-ip31.webp',
+    'korpusa-shchrn-ip54/korpus-shchrn-24-ip54.webp',
+    'korpusa-shchurn-ip31/korpus-shchurn-3-12-ip31.webp',
+  ],
   'lampy-promyshlennye': [
     'lampy-svetodiodnye-led-power-e27-e40/lampa-svetodiodnaya-led-power-60vt-e27-e40.webp',
     'lampy-svetodiodnye-std-a60-e27/lampa-svetodiodnaya-std-a60-20vt-e27.webp',

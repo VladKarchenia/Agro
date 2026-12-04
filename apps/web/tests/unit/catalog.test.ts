@@ -561,3 +561,219 @@ describe('светильники светодиодные', () => {
     expect(getCategory(fixtureCategory)?.itemsNoun).toBe('модели')
   })
 })
+
+describe('корпуса распределительные пластиковые', () => {
+  const boxCategory = 'korpusa-raspredelitelnye-plastikovye'
+  const counts: Record<string, number> = {
+    'korpusa-kmpn-ip30': 6,
+    'korpusa-shchrv-p-ip41': 5,
+    'korpusa-shchrn-p-ip41': 14,
+    'korpusa-shchrn-pg-ip65': 9,
+  }
+  const ipBySubcategory: Record<string, string> = {
+    'korpusa-kmpn-ip30': 'IP30',
+    'korpusa-shchrv-p-ip41': 'IP41',
+    'korpusa-shchrn-p-ip41': 'IP41',
+    'korpusa-shchrn-pg-ip65': 'IP65',
+  }
+
+  it('четыре подкатегории в заданном порядке и нужное число товаров в каждой', () => {
+    expect(getSubcategories(boxCategory).map((item) => item.slug)).toEqual(Object.keys(counts))
+    for (const [slug, count] of Object.entries(counts)) {
+      expect(getProducts(boxCategory, slug), slug).toHaveLength(count)
+    }
+  })
+
+  it('степень защиты у всех товаров как в названии подкатегории (решение заказчика)', () => {
+    for (const [slug, ip] of Object.entries(ipBySubcategory)) {
+      expect(getSubcategory(boxCategory, slug)?.title, slug).toContain(ip)
+      for (const product of getProducts(boxCategory, slug)) {
+        const value = product.specs.find((spec) => spec.name === 'Степень защиты')?.value
+        expect(value, product.slug).toBe(ip)
+      }
+    }
+  })
+
+  it('бренд, производитель, страна, цены и названия брендов в текстах не показываем', () => {
+    const brands = /ЭРА|ERA|TDM|DEKRON|Jazzway|Рувинил|Анкрон|Ankron|Россия|Китай/i
+    for (const subcategory of getSubcategories(boxCategory)) {
+      for (const product of getProducts(boxCategory, subcategory.slug)) {
+        const names = product.specs.map((spec) => spec.name)
+        expect(product.brand, product.slug).toBeUndefined()
+        expect(names, product.slug).not.toContain('Производитель')
+        expect(names, product.slug).not.toContain('Страна происхождения')
+        expect(product.price, product.slug).toBeNull()
+        const text = [
+          product.name,
+          product.summary,
+          ...product.description,
+          ...product.specs.map((s) => s.value),
+        ].join(' ')
+        expect(text, product.slug).not.toMatch(brands)
+      }
+      const subText = [subcategory.title, subcategory.description, ...subcategory.intro].join(' ')
+      expect(subText, subcategory.slug).not.toMatch(brands)
+    }
+  })
+
+  it('число модулей в характеристике совпадает с числом в названии, где оно есть', () => {
+    for (const subcategory of getSubcategories(boxCategory)) {
+      for (const product of getProducts(boxCategory, subcategory.slug)) {
+        const modules = product.specs.find((spec) => spec.name === 'Количество модулей')?.value
+        const inName = /(?:ЩРН-ПГ|ЩРН-П|ЩРВ-П|ЩРН)-(\d+)|на (\d+) модуля/.exec(product.name)
+        const expected = inName?.[1] ?? inName?.[2]
+        if (expected) expect(modules, product.name).toBe(expected)
+      }
+    }
+  })
+
+  it('ЩРН-П: 14 товаров с уникальными названиями, пять с дверью и девять без указания двери', () => {
+    const products = getProducts(boxCategory, 'korpusa-shchrn-p-ip41')
+    expect(new Set(products.map((product) => product.name)).size).toBe(14)
+    expect(
+      products.filter((product) => product.name.includes('с чёрной прозрачной дверью')),
+    ).toHaveLength(5)
+  })
+})
+
+describe('корпуса металлические', () => {
+  const metalCategory = 'korpusa-metallicheskie'
+  const counts: Record<string, number> = {
+    'korpusa-shchrv-ip31': 6,
+    'korpusa-shchrn-ip31': 6,
+    'korpusa-shchrn-ip54': 5,
+    'korpusa-shchurv-ip31': 3,
+    'korpusa-shchurn-ip31': 3,
+    'korpusa-shchurn-ip54': 2,
+  }
+  const groups: Record<string, string> = {
+    'korpusa-shchrv-ip31': 'Корпуса распределительные',
+    'korpusa-shchrn-ip31': 'Корпуса распределительные',
+    'korpusa-shchrn-ip54': 'Корпуса распределительные',
+    'korpusa-shchurv-ip31': 'Корпуса учёта',
+    'korpusa-shchurn-ip31': 'Корпуса учёта',
+    'korpusa-shchurn-ip54': 'Корпуса учёта',
+  }
+
+  it('шесть подкатегорий в заданном порядке и нужное число товаров в каждой', () => {
+    expect(getSubcategories(metalCategory).map((item) => item.slug)).toEqual(Object.keys(counts))
+    for (const [slug, count] of Object.entries(counts)) {
+      expect(getProducts(metalCategory, slug), slug).toHaveLength(count)
+    }
+  })
+
+  it('подкатегории разложены по двум разделам: распределительные и учёта', () => {
+    for (const [slug, group] of Object.entries(groups)) {
+      expect(getSubcategory(metalCategory, slug)?.group, slug).toBe(group)
+    }
+    // Раздел задаётся у всех подкатегорий категории или ни у одной
+    for (const category of getCategories()) {
+      const set = getSubcategories(category.slug).map((item) => Boolean(item.group))
+      expect(new Set(set).size, category.slug).toBe(1)
+    }
+  })
+
+  it('степень защиты у товара как в названии подкатегории', () => {
+    for (const slug of Object.keys(counts)) {
+      const ip = /IP\d+/.exec(getSubcategory(metalCategory, slug)?.title ?? '')?.[0]
+      expect(ip, slug).toBeDefined()
+      for (const product of getProducts(metalCategory, slug)) {
+        expect(
+          product.specs.find((spec) => spec.name === 'Степень защиты')?.value,
+          product.slug,
+        ).toBe(ip)
+        expect(product.name, product.slug).toContain(ip)
+      }
+    }
+  })
+
+  it('бренд, производитель, страна, цены и название производителя в текстах не показываем', () => {
+    const brands = /дрогол|ЧУП|elswi|Элсви|Беларусь|Россия|Китай/i
+    for (const subcategory of getSubcategories(metalCategory)) {
+      for (const product of getProducts(metalCategory, subcategory.slug)) {
+        const names = product.specs.map((spec) => spec.name)
+        expect(product.brand, product.slug).toBeUndefined()
+        expect(names, product.slug).not.toContain('Производитель')
+        expect(names, product.slug).not.toContain('Страна происхождения')
+        expect(product.price, product.slug).toBeNull()
+        const text = [
+          product.name,
+          product.summary,
+          ...product.description,
+          ...product.specs.map((s) => s.value),
+        ].join(' ')
+        expect(text, product.slug).not.toMatch(brands)
+      }
+      const subText = [
+        subcategory.title,
+        subcategory.description,
+        subcategory.seoTitle,
+        subcategory.seoDescription,
+        ...subcategory.intro,
+        ...subcategory.sections.flatMap((section) => [
+          ...(section.paragraphs ?? []),
+          ...(section.items ?? []),
+        ]),
+        ...subcategory.faq.flatMap((item) => [item.question, item.answer]),
+      ].join(' ')
+      expect(subText, subcategory.slug).not.toMatch(brands)
+    }
+  })
+
+  it('число модулей в характеристике совпадает с числом в названии', () => {
+    for (const slug of Object.keys(counts)) {
+      for (const product of getProducts(metalCategory, slug)) {
+        const modules = product.specs.find((spec) => spec.name === 'Количество модулей')?.value
+        // ЩРв-12, ЩРн-12 — число модулей; ЩУРв-3/24 — тип счётчика и число модулей
+        const expected = /Щ(?:У)?Р[вн]-(?:\d\/)?(\d+)/.exec(product.name)?.[1]
+        expect(expected, product.name).toBeDefined()
+        expect(modules, product.name).toBe(expected)
+      }
+    }
+  })
+
+  it('названия и адреса товаров уникальны, названия не длиннее 44 знаков', () => {
+    const items = Object.keys(counts).flatMap((slug) => getProducts(metalCategory, slug))
+    expect(new Set(items.map((product) => product.name)).size).toBe(items.length)
+    expect(new Set(items.map((product) => product.slug)).size).toBe(items.length)
+    for (const product of items) expect(product.name.length, product.slug).toBeLessThanOrEqual(44)
+  })
+
+  it('исполнений «Лайт» в категории нет (финальный список заказчика)', () => {
+    for (const slug of Object.keys(counts)) {
+      for (const product of getProducts(metalCategory, slug)) {
+        expect(`${product.name} ${product.slug} ${product.sourceUrl}`).not.toMatch(/лайт|layt/i)
+      }
+    }
+  })
+
+  it('у щитов учёта указан тип счётчика и размеры, у встраиваемых есть размеры встраиваемой части', () => {
+    for (const slug of ['korpusa-shchurv-ip31', 'korpusa-shchurn-ip31', 'korpusa-shchurn-ip54']) {
+      for (const product of getProducts(metalCategory, slug)) {
+        const names = product.specs.map((spec) => spec.name)
+        expect(names, product.slug).toContain('Тип счётчика')
+      }
+    }
+    for (const slug of ['korpusa-shchrv-ip31', 'korpusa-shchurv-ip31']) {
+      for (const product of getProducts(metalCategory, slug)) {
+        const names = product.specs.map((spec) => spec.name)
+        expect(names, product.slug).toContain('Размеры встраиваемой части (В×Ш×Г)')
+      }
+    }
+  })
+})
+
+describe('тексты корпусов', () => {
+  it('число модулей склоняется правильно: «24 модуля», а не «24 модулей»', () => {
+    for (const category of ['korpusa-metallicheskie', 'korpusa-raspredelitelnye-plastikovye']) {
+      for (const product of getSubcategories(category).flatMap((s) =>
+        getProducts(category, s.slug),
+      )) {
+        const text = [product.summary, ...product.description].join(' ')
+        expect(text, product.slug).not.toMatch(
+          /(?<!1)[234] модулей|(?:1[1-4]|[05-9]) модуля(?![а-я])/,
+        )
+      }
+    }
+  })
+})
